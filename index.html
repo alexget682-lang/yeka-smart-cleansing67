@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የካ ፅዳት | Official V18 Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --pink: #ff007f; --bg: #0d0006; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; }
+        .pink-neon { color: var(--pink); text-shadow: 0 0 10px var(--pink); }
+        .glass-pink { background: rgba(45, 0, 22, 0.85); border: 2px solid var(--pink); border-radius: 20px; }
+        .btn-pink { background: var(--pink); color: #000; font-weight: 900; border-radius: 12px; transition: 0.3s; }
+        .btn-pink:active { transform: scale(0.95); }
+        .logo-frame { width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--pink); overflow: hidden; background: white; box-shadow: 0 0 20px var(--pink); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        // React Hooks ማስተካከያ
+        const { useState } = React;
+
+        // ያንተ ትክክለኛ Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBH4ujeg57nZc0jqhTVmmpq4FqKb7_rjIg",
+            authDomain: "yeka-smart.firebaseapp.com",
+            projectId: "yeka-smart",
+            storageBucket: "yeka-smart.firebasestorage.app",
+            messagingSenderId: "862032695843",
+            appId: "1:862032695843:web:16a1559bce6ef0542b1796"
+        };
+        
+        // Firebase ማስጀመር
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        const App = () => {
+            const [view, setView] = useState('landing');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                
+                const formData = {
+                    name: e.target.name.value,
+                    phone: e.target.phone.value,
+                    wereda: e.target.wereda.value,
+                    status: "አዲስ",
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                try {
+                    // መረጃውን ወደ "reports" ኮሌክሽን መላክ
+                    await db.collection("reports").add(formData);
+                    alert("ጥቆማዎ በትክክል ተልኳል! እናመሰግናለን።");
+                    setView('landing');
+                } catch (err) { 
+                    console.error(err);
+                    alert("ስህተት ተፈጥሯል: " + err.message); 
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="min-h-screen max-w-md mx-auto p-4 flex flex-col justify-center">
+                    {view === 'landing' && (
+                        <div className="text-center space-y-8 animate-fadeIn">
+                            <div className="logo-frame">
+                                <img src="https://i.ibb.co/6P0FvXF/IMG-20260412-095520.jpg" className="w-full h-full object-contain" alt="Logo" />
+                            </div>
+                            <div className="space-y-2">
+                                <h1 className="text-3xl font-black pink-neon">የየካ ፅዳት</h1>
+                                <p className="text-pink-300 opacity-80 text-sm">ስማርት የቆሻሻ አስተዳደር ሲስተም</p>
+                            </div>
+                            <button 
+                                onClick={() => setView('citizen')} 
+                                className="btn-pink w-full py-5 text-lg shadow-lg shadow-pink-500/20"
+                            >
+                                <i className="fas fa-bullhorn mr-2"></i> ሪፖርት ለማድረግ ይጫኑ
+                            </button>
+                            <p className="text-xs opacity-40">V18 Pro - ስማርት የካ</p>
+                        </div>
+                    )}
+
+                    {view === 'citizen' && (
+                        <div className="glass-pink p-8 animate-slideUp">
+                            <h2 className="pink-neon text-center text-xl mb-6 font-bold">
+                                <i className="fas fa-edit mr-2"></i> የጥቆማ ቅጽ
+                            </h2>
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div>
+                                    <label className="block text-xs mb-1 opacity-70">ሙሉ ስም</label>
+                                    <input name="name" placeholder="ስምዎን እዚህ ያስገቡ" className="w-full p-4 bg-black/40 border border-pink-500/50 rounded-xl focus:border-pink-500 outline-none" required />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-xs mb-1 opacity-70">ስልክ ቁጥር</label>
+                                    <input name="phone" type="tel" placeholder="09..." className="w-full p-4 bg-black/40 border border-pink-500/50 rounded-xl focus:border-pink-500 outline-none" required />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs mb-1 opacity-70">የሚገኙበት ወረዳ</label>
+                                    <select name="wereda" className="w-full p-4 bg-black/40 border border-pink-500/50 rounded-xl focus:border-pink-500 outline-none" required>
+                                        <option value="">ወረዳ ይምረጡ</option>
+                                        <option value="ወረዳ 09">ወረዳ 09</option>
+                                        <option value="ወረዳ 10">ወረዳ 10</option>
+                                        <option value="ወረዳ 11">ወረዳ 11</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" className="btn-pink w-full py-4 mt-4 shadow-xl" disabled={loading}>
+                                    {loading ? (
+                                        <span><i className="fas fa-spinner animate-spin mr-2"></i> በመላክ ላይ...</span>
+                                    ) : (
+                                        "መረጃውን ላክ"
+                                    )}
+                                </button>
+                                
+                                <button type="button" onClick={() => setView('landing')} className="w-full text-sm opacity-60 hover:opacity-100 py-2">
+                                    <i className="fas fa-arrow-left mr-1"></i> ተመለስ
+                                </button>
+                            </form>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
